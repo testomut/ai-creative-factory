@@ -1,0 +1,18 @@
+[
+  {
+    "index": 0,
+    "campaignId": "luma-launch",
+    "status": "generated",
+    "assetCount": 9
+  },
+  {
+    "index": 1,
+    "campaignId": "luma-launch",
+    "status": "duplicate"
+  },
+  {
+    "index": 2,
+    "status": "invalid",
+    "error": "campaignId must be a lowercase safe identifier"
+  }
+]

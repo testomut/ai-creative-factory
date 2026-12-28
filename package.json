@@ -1,0 +1,13 @@
+{
+  "name": "ai-creative-factory",
+  "version": "0.1.0",
+  "description": "Portfolio prototype: transform a campaign brief into localized copy and original SVG creative variants",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "demo": "node src/cli.mjs --input examples/briefs.json --out output --mode demo",
+    "test": "node --test",
+    "workflow": "node scripts/build-workflow.mjs"
+  }
+}

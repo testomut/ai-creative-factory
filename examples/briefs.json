@@ -1,0 +1,26 @@
+[
+  {
+    "campaignId": "luma-launch",
+    "product": "Luma Studio",
+    "audience": "Design-conscious adults shopping for home essentials",
+    "benefit": "Thoughtful everyday objects for a calmer home",
+    "locales": ["en", "fr", "uk"],
+    "formats": ["square", "story", "landscape"]
+  },
+  {
+    "campaignId": "luma-launch",
+    "product": "Luma Studio",
+    "audience": "Design-conscious adults shopping for home essentials",
+    "benefit": "Thoughtful everyday objects for a calmer home",
+    "locales": ["uk", "fr", "en"],
+    "formats": ["story", "landscape", "square"]
+  },
+  {
+    "campaignId": "../bad",
+    "product": "Invalid fixture",
+    "audience": "Example",
+    "benefit": "Example",
+    "locales": ["en"],
+    "formats": ["square"]
+  }
+]

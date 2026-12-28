@@ -1,0 +1,72 @@
+{
+  "name": "AI Creative Factory - safe offline demo",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "8fc9d3e2-8941-4044-bf32-91f9b5557250",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    \"campaignId\": \"luma-launch\",\n    \"product\": \"Luma Studio\",\n    \"audience\": \"Design-conscious adults shopping for home essentials\",\n    \"benefit\": \"Thoughtful everyday objects for a calmer home\",\n    \"locales\": [\n      \"en\",\n      \"fr\",\n      \"uk\"\n    ],\n    \"formats\": [\n      \"square\",\n      \"story\",\n      \"landscape\"\n    ]\n  },\n  {\n    \"campaignId\": \"luma-launch\",\n    \"product\": \"Luma Studio\",\n    \"audience\": \"Design-conscious adults shopping for home essentials\",\n    \"benefit\": \"Thoughtful everyday objects for a calmer home\",\n    \"locales\": [\n      \"uk\",\n      \"fr\",\n      \"en\"\n    ],\n    \"formats\": [\n      \"story\",\n      \"landscape\",\n      \"square\"\n    ]\n  },\n  {\n    \"campaignId\": \"../bad\",\n    \"product\": \"Invalid fixture\",\n    \"audience\": \"Example\",\n    \"benefit\": \"Example\",\n    \"locales\": [\n      \"en\"\n    ],\n    \"formats\": [\n      \"square\"\n    ]\n  }\n].map(json => ({ json }));"
+      },
+      "id": "7ef4cc3b-a1bb-4b9b-a5fa-8b5a41db219f",
+      "name": "Example briefs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Portable core: no external dependencies, filesystem access or network.\n// Used by both the CLI and the bundled n8n Code node.\nconst FORMATS = {\n  square: { width: 1080, height: 1080 },\n  story: { width: 1080, height: 1920 },\n  landscape: { width: 1200, height: 628 }\n};\nconst LOCALES = ['en', 'fr', 'uk'];\nconst DEMO_COPY = {\n  en: { headline: 'Make room for good things.', body: 'Discover a fresh take on everyday essentials.', cta: 'Explore now' },\n  fr: { headline: 'Place aux belles choses.', body: 'Redécouvrez les essentiels du quotidien.', cta: 'Découvrir' },\n  uk: { headline: 'Місце для хороших речей.', body: 'Погляньте по-новому на щоденні потреби.', cta: 'Дізнатися більше' }\n};\nfunction fail(message) { throw new Error(message); }\nfunction str(v, key, max) {\n  if (typeof v !== 'string' || !v.trim() || Array.from(v.trim()).length > max || /[\\u0000-\\u001f\\u007f]/.test(v)) {\n    fail(key + ' must be non-empty text, at most ' + max + ' characters, without control characters');\n  }\n  return v.trim();\n}\nfunction selectList(v, key, allowed) {\n  if (!Array.isArray(v) || !v.length || v.length > allowed.length || v.some(x => !allowed.includes(x)) || new Set(v).size !== v.length) {\n    fail(key + ' must contain unique supported values: ' + allowed.join(', '));\n  }\n  return [...v].sort();\n}\nfunction validateBrief(raw) {\n  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) fail('brief must be an object');\n  const campaignId = str(raw.campaignId, 'campaignId', 48);\n  if (!/^[a-z0-9][a-z0-9_-]*$/.test(campaignId)) fail('campaignId must be a lowercase safe identifier');\n  return {\n    campaignId, product: str(raw.product, 'product', 28),\n    audience: str(raw.audience, 'audience', 120),\n    benefit: str(raw.benefit, 'benefit', 160),\n    locales: selectList(raw.locales, 'locales', LOCALES),\n    formats: selectList(raw.formats, 'formats', Object.keys(FORMATS))\n  };\n}\nfunction briefSignature(brief) { return JSON.stringify(brief); }\nfunction validateCopy(copy, locales) {\n  if (!Array.isArray(copy) || copy.length !== locales.length) fail('provider copy must cover exactly the requested locales');\n  const byLocale = {};\n  for (const row of copy) {\n    if (!row || !locales.includes(row.locale) || byLocale[row.locale]) fail('unexpected or duplicate copy locale');\n    byLocale[row.locale] = { locale: row.locale, headline: str(row.headline, 'headline', 48), body: str(row.body, 'body', 84), cta: str(row.cta, 'cta', 22) };\n  }\n  return locales.map(locale => byLocale[locale]);\n}\nfunction demoCopy(brief) {\n  return brief.locales.map(locale => ({ locale, ...DEMO_COPY[locale] }));\n}\nfunction xml(v) {\n  return String(v).replace(/[&<>\"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&apos;'}[c]));\n}\nfunction wrap(text, max) {\n  const lines = [];\n  let line = '';\n  for (const word of text.split(/\\s+/)) {\n    const chars = Array.from(word);\n    while (chars.length > max) {\n      if (line) { lines.push(line); line = ''; }\n      lines.push(chars.splice(0, max).join(''));\n    }\n    const part = chars.join('');\n    if (line && Array.from(line + ' ' + part).length > max) { lines.push(line); line = ''; }\n    line += (line ? ' ' : '') + part;\n  }\n  if (line) lines.push(line);\n  return lines;\n}\nfunction textLines(lines, x, y, step, size, color, weight) {\n  return lines.map((line, i) => '<text x=\"' + x + '\" y=\"' + (y + i * step) + '\" font-size=\"' + size + '\" fill=\"' + color + '\" font-weight=\"' + weight + '\">' + xml(line) + '</text>').join('');\n}\nfunction renderSvg(brief, copy, format, source) {\n  const { width: w, height: h } = FORMATS[format];\n  const wide = format === 'landscape';\n  const story = format === 'story';\n  const pad = wide ? 76 : 88;\n  const brandY = story ? 155 : wide ? 90 : 140;\n  const headlineY = story ? 630 : wide ? 205 : 375;\n  const headlineSize = wide ? 45 : story ? 76 : 64;\n  const headLines = wrap(copy.headline, wide ? 25 : 21);\n  const bodyY = headlineY + (headLines.length - 1) * (headlineSize + 12) + (wide ? 62 : 90);\n  const bodyLines = wrap(copy.body, wide ? 35 : 34);\n  const ctaY = story ? 1510 : wide ? 527 : 860;\n  const cx = wide ? 1010 : 870;\n  const cy = story ? 335 : wide ? 310 : 120;\n  const circle = wide ? 198 : story ? 210 : 190;\n  const ctaW = wide ? 330 : 490;\n  const footerY = h - (wide ? 26 : 70);\n  return '<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"' + w + '\" height=\"' + h + '\" viewBox=\"0 0 ' + w + ' ' + h + '\" role=\"img\" aria-label=\"' + xml(brief.product + ' - ' + copy.headline) + '\">' +\n  '<title>' + xml(brief.product + ' • ' + copy.locale) + '</title><defs><linearGradient id=\"bg\" x1=\"0\" x2=\"1\" y1=\"0\" y2=\"1\"><stop stop-color=\"#18182e\"/><stop offset=\"1\" stop-color=\"#342052\"/></linearGradient><linearGradient id=\"orb\" x1=\"0\" x2=\"1\" y1=\"0\" y2=\"1\"><stop stop-color=\"#b8a2ff\"/><stop offset=\"1\" stop-color=\"#8156d8\"/></linearGradient></defs>' +\n  '<rect width=\"100%\" height=\"100%\" fill=\"url(#bg)\"/><circle cx=\"' + cx + '\" cy=\"' + cy + '\" r=\"' + (circle + 30) + '\" fill=\"none\" stroke=\"#dacbff\" stroke-opacity=\".15\" stroke-width=\"2\"/><circle cx=\"' + cx + '\" cy=\"' + cy + '\" r=\"' + circle + '\" fill=\"url(#orb)\" opacity=\".8\"/><circle cx=\"' + (cx + 45) + '\" cy=\"' + (cy - 60) + '\" r=\"' + Math.round(circle*.35) + '\" fill=\"#f2d18a\"/><path d=\"M' + (cx-circle-38) + ' ' + (cy+21) + ' Q' + cx + ' ' + (cy-circle-65) + ' ' + (cx+circle+20) + ' ' + (cy+30) + '\" fill=\"none\" stroke=\"#f8e6b2\" stroke-width=\"3\" opacity=\".8\"/>' +\n  '<g font-family=\"system-ui, DejaVu Sans, sans-serif\"><text x=\"' + pad + '\" y=\"' + brandY + '\" font-size=\"' + (wide ? 30 : 38) + '\" fill=\"#f2d18a\" font-weight=\"700\">' + xml(brief.product) + '</text><text x=\"' + pad + '\" y=\"' + (brandY+43) + '\" font-size=\"18\" fill=\"#c8b7ef\" letter-spacing=\"3\">CREATIVE STUDIO</text>' +\n  textLines(headLines, pad, headlineY, headlineSize+12, headlineSize, '#ffffff', 800) +\n  textLines(bodyLines, pad, bodyY, wide ? 28 : 42, wide ? 23 : 32, '#e1d7f0', 400) +\n  '<rect x=\"' + pad + '\" y=\"' + (ctaY-52) + '\" width=\"' + ctaW + '\" height=\"' + (wide ? 70 : 85) + '\" rx=\"38\" fill=\"#f2d18a\"/><text x=\"' + (pad + ctaW/2) + '\" y=\"' + (ctaY-7) + '\" font-size=\"' + (wide ? 23 : 32) + '\" text-anchor=\"middle\" fill=\"#211935\" font-weight=\"750\">' + xml(copy.cta) + ' →</text><text x=\"' + pad + '\" y=\"' + footerY + '\" font-size=\"17\" fill=\"#b9aaca\">' + xml((source === 'ai' ? 'AI DRAFT' : 'DEMO TEMPLATE') + '  /  ' + copy.locale.toUpperCase() + '  /  ' + w + '×' + h) + '</text></g></svg>';\n}\nfunction generateAssets(brief, copy, source) {\n  const rows = validateCopy(copy, brief.locales);\n  return rows.flatMap(row => brief.formats.map(format => ({\n    id: brief.campaignId + '--' + row.locale + '--' + format,\n    locale: row.locale, format, ...FORMATS[format], source,\n    copy: { headline: row.headline, body: row.body, cta: row.cta },\n    svg: renderSvg(brief, row, format, source)\n  })));\n}\nfunction classifyBatch(events) {\n  if (!Array.isArray(events) || !events.length || events.length > 100) fail('input must be a non-empty array of at most 100 briefs');\n  const seen = new Map();\n  return events.map((raw, index) => {\n    try {\n      const brief = validateBrief(raw);\n      const signature = briefSignature(brief);\n      const prior = seen.get(brief.campaignId);\n      if (prior === signature) return { index, campaignId: brief.campaignId, status: 'duplicate' };\n      if (prior) return { index, campaignId: brief.campaignId, status: 'conflict', error: 'campaignId reused with a different brief' };\n      seen.set(brief.campaignId, signature);\n      return { index, campaignId: brief.campaignId, status: 'accepted', brief };\n    } catch (error) { return { index, status: 'invalid', error: error.message }; }\n  });\n}\nfunction demoBatch(events) {\n  return classifyBatch(events).map(result => result.status !== 'accepted' ? result : {\n    index: result.index, campaignId: result.campaignId, status: result.status,\n    assets: generateAssets(result.brief, demoCopy(result.brief), 'demo')\n  });\n}\n\nreturn demoBatch($input.all().map(item => item.json)).map(json => ({ json }));"
+      },
+      "id": "08dcabb2-b2c5-4710-9ac8-a0931b5b67b0",
+      "name": "Validate and render creatives",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Example briefs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Example briefs": {
+      "main": [
+        [
+          {
+            "node": "Validate and render creatives",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}
