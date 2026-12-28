@@ -1,5 +1,7 @@
 # AI Creative Factory
 
+[![Tests](https://github.com/testomut/ai-creative-factory/actions/workflows/test.yml/badge.svg)](https://github.com/testomut/ai-creative-factory/actions/workflows/test.yml)
+
 A small, runnable AI-assisted campaign production prototype. Turn a single campaign brief into localized copy and original SVG visual variants for three ad placements. Built for a practical portfolio, not represented as a production advertising system.
 
 ![Nine example creatives](examples/creative-preview.png)
@@ -124,6 +126,6 @@ Brief JSON -> validate -> normalize -> deduplicate
 - 9 generated example SVGs parsed successfully as XML and rendered via Inkscape. A contact sheet is included. The HTML gallery is generated and inspected for links in CLI tests, but browser visual testing was unavailable.
 - n8n structural checker passed; actual n8n runtime not tested.
 - No live provider calls, ad account access, ad publication, or external data writes were performed.
-- GitHub Actions configuration is included but has not been run on GitHub.
+- GitHub Actions runs the test suite and the offline demo on every push and pull request.
 
 This is a new personal portfolio prototype developed with AI assistance; the source is available for inspection and extension. It is not a claim of historic commercial ad campaign experience.

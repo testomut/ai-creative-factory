@@ -94,7 +94,7 @@ function renderSvg(brief, copy, format, source) {
   '<g font-family="system-ui, DejaVu Sans, sans-serif"><text x="' + pad + '" y="' + brandY + '" font-size="' + (wide ? 30 : 38) + '" fill="#f2d18a" font-weight="700">' + xml(brief.product) + '</text><text x="' + pad + '" y="' + (brandY+43) + '" font-size="18" fill="#c8b7ef" letter-spacing="3">CREATIVE STUDIO</text>' +
   textLines(headLines, pad, headlineY, headlineSize+12, headlineSize, '#ffffff', 800) +
   textLines(bodyLines, pad, bodyY, wide ? 28 : 42, wide ? 23 : 32, '#e1d7f0', 400) +
-  '<rect x="' + pad + '" y="' + (ctaY-52) + '" width="' + ctaW + '" height="' + (wide ? 70 : 85) + '" rx="38" fill="#f2d18a"/><text x="' + (pad + ctaW/2) + '" y="' + (ctaY-7) + '" font-size="' + (wide ? 23 : 32) + '" text-anchor="middle" fill="#211935" font-weight="750">' + xml(copy.cta) + ' →</text><text x="' + pad + '" y="' + footerY + '" font-size="17" fill="#b9aaca">' + xml((source === 'ai' ? 'AI DRAFT' : 'DEMO TEMPLATE') + '  /  ' + copy.locale.toUpperCase() + '  /  ' + w + '×' + h) + '</text></g></svg>';
+  '<rect x="' + pad + '" y="' + (ctaY-52) + '" width="' + ctaW + '" height="' + (wide ? 70 : 85) + '" rx="38" fill="#f2d18a"/><text x="' + (pad + ctaW/2) + '" y="' + (ctaY + (wide ? -9 : 2)) + '" font-size="' + (wide ? 23 : 32) + '" text-anchor="middle" fill="#211935" font-weight="750">' + xml(copy.cta) + ' →</text><text x="' + pad + '" y="' + footerY + '" font-size="17" fill="#b9aaca">' + xml((source === 'ai' ? 'AI DRAFT' : 'DEMO TEMPLATE') + '  /  ' + copy.locale.toUpperCase() + '  /  ' + w + '×' + h) + '</text></g></svg>';
 }
 function generateAssets(brief, copy, source) {
   const rows = validateCopy(copy, brief.locales);
